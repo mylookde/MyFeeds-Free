@@ -222,11 +222,11 @@
     return out;
   }
 
-  // ASIN or Amazon link (added at once) - or words (searched).
+  // ASIN or Amazon link, short ones too (added at once) - or words (searched).
   function looksLikeAmazonProduct(text) {
     var t = String(text || '').trim();
     return (/^[A-Za-z0-9]{10}$/.test(t) && /\d/.test(t))
-      || /(^|[\/.])(amazon\.[a-z.]+|amzn\.(to|eu)|a\.co)(\/|$)/i.test(t);
+      || /(^|[\/.])(amazon\.[a-z.]+|amzn\.(to|eu|asia)|a\.co|link\.amazon)(\/|$)/i.test(t);
   }
 
   function amazonMoney(product) {
@@ -366,8 +366,25 @@
       ? picks.filter(function (p) { return p && p.id && detailIds.indexOf(String(p.id)) === -1; })
       : [];
 
+    // A short link is read by the site first (the shared resolve()).
     function addByAsin() {
-      var parsed = parseAsinInput(asinInput, config.marketplace, config.marketplaces);
+      if (asinBusy) {
+        return;
+      }
+      if (typeof shared.isShort === 'function' && typeof shared.resolve === 'function' && shared.isShort(asinInput)) {
+        setAsinError('');
+        setAsinNote('');
+        setAsinBusy(true);
+        shared.resolve(asinInput, config.marketplace, config.marketplaces).then(function (parsed) {
+          setAsinBusy(false);
+          addParsed(parsed);
+        });
+        return;
+      }
+      addParsed(parseAsinInput(asinInput, config.marketplace, config.marketplaces));
+    }
+
+    function addParsed(parsed) {
       if (!parsed.asin) {
         setAsinError(parsed.error || '');
         return;

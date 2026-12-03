@@ -473,6 +473,7 @@ function myfeeds_load_includes() {
         'amazon/class-amazon-locales.php' => 'Amazon Locales (the Amazon stores a link can go to)',
         'amazon/class-amazon-link-settings.php' => 'Amazon Link Settings (partner tag, Amazon site, visitors abroad, badge)',
         'amazon/class-amazon-compliance.php' => 'Amazon Compliance (the id of an Amazon product and its tagged /dp/ link)',
+        'amazon/class-amazon-short-link.php' => 'Amazon Short Link (where an amzn.to or link.amazon link leads, read in the editor)',
         'amazon/class-amazon-api-locales.php' => 'Amazon API Locales (region, token endpoint and search categories per store)',
         'amazon/class-amazon-credentials.php' => 'Amazon Credentials (connection store, sealed secret)',
         'amazon/class-amazon-client.php' => 'Amazon Client (Creators API OAuth2 transport and rate control)',

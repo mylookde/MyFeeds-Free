@@ -163,11 +163,11 @@ Yes. MyFeeds needs no cache plugin and works the same without one. When a site h
 
 = Does the plugin make any external requests? =
 
-Yes. What your site contacts depends on your product source; **External Services** below lists every case. In short: your site downloads your product feed from the address you saved (or, with Rakuten Advertising as your product source, asks Rakuten's API for your advertisers' products; with Amazon's API as your product source, asks Amazon's API for product data), measures the file size of a few product pictures, and reads a Look photo from a web address when you paste one in the editor. The pictures themselves stay with the merchant, and your readers' browsers load them from there.
+Yes. What your site contacts depends on your product source; **External Services** below lists every case. In short: your site downloads your product feed from the address you saved (or, with Rakuten Advertising as your product source, asks Rakuten's API for your advertisers' products; with Amazon's API as your product source, asks Amazon's API for product data), measures the file size of a few product pictures, and reads a Look photo from a web address when you paste one in the editor, and asks Amazon's short-link service where a short link leads when you add one. The pictures themselves stay with the merchant, and your readers' browsers load them from there.
 
 == External Services ==
 
-MyFeeds contacts other servers in four cases: your site fetches the product feed you configured, or asks Rakuten Advertising or Amazon's API for product data when one of them is your product source; it measures the file size of a few product pictures; and it reads a photo you give a Look block by its web address.
+MyFeeds contacts other servers only in the cases below.
 
 = Configured product feed URL (your affiliate network) =
 
@@ -203,17 +203,15 @@ MyFeeds keeps Amazon's data for at most a day and shows a price older than an ho
 
 = Product pictures (the merchant's image server) =
 
-MyFeeds shows each product picture from the address in your feed, on the merchant's server or image CDN, and does not copy it to your site.
+MyFeeds shows each product picture from the address in your feed and does not copy it to your site.
 
 * **In your readers' browsers:** a reader's browser requests each picture from the merchant's image server, as for any picture embedded from another website; that server receives the reader's IP address, browser details and, usually, your site's address.
 * **From your server:** the plugin finds out whether an image server can deliver smaller pictures: your server asks for the first byte of a few sample pictures per image host and reads the file size from the reply, with WordPress's standard `User-Agent` header and no visitor data. The check starts after you have opened the WordPress admin, runs in the background, and asks a host that answered again after a month at the earliest.
 * **Where it is sent:** to the hosts named in the picture addresses of your feed.
 
-Their terms and privacy policies apply. An image optimisation or CDN plugin that rewrites picture addresses may load them through its own service instead.
+Their terms and privacy policies apply.
 
 = A Look photo from a web address (the site you name) =
-
-A Look photo comes from your media library, or from a web address you paste under "Image from a URL".
 
 * **What is sent:** when you press "Check", your server sends an HTTP GET request to the address you pasted; if that is a web page (a Pinterest pin, a product page), it also requests the preview image the page names. The first request carries a `User-Agent` header that says "MyFeeds image check" and names your site's address; the others carry WordPress's standard one. No visitor data is sent.
 * **When it is sent:** only in the block editor, when you check an address and, if you choose "Copy into my media library", once more to copy the image. Showing a Look to a reader never makes your server fetch its photo.
@@ -222,11 +220,19 @@ A Look photo comes from your media library, or from a web address you paste unde
 
 The terms and privacy policy of the site you take the photo from apply, and so do its rights: copy an image only if you may. A product address you paste into a point is looked up in your own database. With Rakuten Advertising as your product source, an address from one of your Rakuten advertisers that your database does not hold yet is also looked up at Rakuten, by the words in the address (see Rakuten Advertising above); with Amazon's API, an Amazon address at Amazon.
 
+= An Amazon short link you add =
+
+* **What is sent:** an HTTP GET request to the short link (redirects off, WordPress's standard `User-Agent`), to learn which product it leads to; the product page is not requested. No visitor data is sent.
+* **When it is sent:** only when you add one in the block editor, one request per step, at most five. Posts keep only the ASIN.
+* **Where it is sent:** `amzn.to`, `amzn.eu`, `amzn.asia`, `a.co` or `link.amazon`.
+
+Amazon's terms and privacy notice (below) apply.
+
 = Links on a product card =
 
 Every product card, and every point of a Look, links to the affiliate link from your feed; your affiliate network or the merchant is asked only when a reader clicks it. Sample products, if you use them, link to a page on myfeeds.site.
 
-Without Amazon's API, an Amazon product you add by its link or ASIN links to its page on the Amazon site of your partner tag, with that tag; your site sends Amazon nothing, and the reader's browser goes to Amazon only on a click. The card shows the brand, name and note you typed, or the name taken from the link's own words, never anything Amazon sends, and the post keeps only the ASIN. With Amazon's API as your product source, the card links with the address Amazon's API hands out, unchanged. The "Available at Amazon" badge, if you choose one, is an image from your own media library. Amazon's terms (https://affiliate-program.amazon.com/help/operating/policies/#Associates%20Program%20IP%20License) and privacy notice (https://www.amazon.com/gp/help/customer/display.html?nodeId=468496) apply on Amazon's site.
+Without Amazon's API, an Amazon product you add by its link or ASIN links to its page on the Amazon site of your partner tag, with that tag; apart from reading a short link, your site sends Amazon nothing, and the reader's browser goes to Amazon only on a click. The card shows the brand, name and note you typed, or the name taken from the link's own words, never anything Amazon sends, and the post keeps only the ASIN. With Amazon's API as your product source, the card links with the address Amazon's API hands out, unchanged. The "Available at Amazon" badge, if you choose one, is an image from your own media library. Amazon's terms (https://affiliate-program.amazon.com/help/operating/policies/#Associates%20Program%20IP%20License) and privacy notice (https://www.amazon.com/gp/help/customer/display.html?nodeId=468496) apply on Amazon's site.
 
 Apart from the above, the plugin sends nothing anywhere: no analytics, no tracking, no usage reporting. Links in its admin screens open only when you click them.
 
@@ -256,6 +262,9 @@ To rebuild the editor bundle from source (terser, configured in `package.json`),
 10. Shop design editor (MyFeeds Pro, Shop plan), with phone, tablet and laptop previews.
 
 == Changelog ==
+
+= 1.1.6 =
+* New: Amazon short links such as amzn.to/... or link.amazon/..., which Amazon's SiteStripe makes by default, work in the product block and in a Look. When you add one, your site asks the short-link service once which product it leads to and adds that product as it does a full Amazon link; your post keeps only the ASIN. Before, a short link was refused, and you had to open it and copy the full address.
 
 = 1.1.5 =
 * New: on WordPress 6.9 and later, an AI assistant you connect to your site (through the WordPress MCP Adapter, for example) can search your products and read a product preview through the WordPress Abilities API, so it can find a real product while it helps you write. It needs the same permission as the block editor and cannot change anything.

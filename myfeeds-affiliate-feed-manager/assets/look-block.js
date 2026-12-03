@@ -47,7 +47,7 @@
   // to search the feeds - "sweatshirt", "trenchcoat" - was read as one.
   function looksAmazon(text) {
     return (/^[A-Za-z0-9]{10}$/.test(text) && /\d/.test(text))
-      || /(^|[\/.])(amazon\.[a-z.]+|amzn\.(to|eu)|a\.co)(\/|$)/i.test(text);
+      || /(^|[\/.])(amazon\.[a-z.]+|amzn\.(to|eu|asia)|a\.co|link\.amazon)(\/|$)/i.test(text);
   }
 
   // Amazon products by link or ASIN (amazon.links, class-look-block.php)
@@ -94,12 +94,30 @@
   function readAsin(text) {
     var shared = window.myfeedsAmazonAsin;
     if (shared && typeof shared.parse === 'function') {
-      var parsed = shared.parse(text, amazon.marketplace, amazon.marketplaces);
-      return parsed.asin
-        ? { id: shared.id(parsed.marketplace, parsed.asin), asin: parsed.asin, moved: parsed.moved && shared.movedNote ? shared.movedNote(parsed.moved, parsed.marketplace) : '' }
-        : { error: parsed.error || '' };
+      return asinFrom(shared, shared.parse(text, amazon.marketplace, amazon.marketplaces), text);
     }
     return { error: 'The Amazon reader did not load. Reload the editor and try again.' };
+  }
+
+  // A short link (amzn.to, link.amazon) names no product: the site reads
+  // where it leads (the picker's resolve()), then as readAsin(). Null when
+  // the text is no short link.
+  function readShortAsin(text) {
+    var shared = window.myfeedsAmazonAsin;
+    if (!shared || typeof shared.isShort !== 'function' || typeof shared.resolve !== 'function' || !shared.isShort(text)) {
+      return null;
+    }
+    return shared.resolve(text, amazon.marketplace, amazon.marketplaces).then(function (parsed) {
+      return asinFrom(shared, parsed, parsed.url || '');
+    });
+  }
+
+  // link: the product link the point was read from, for the name in its words.
+  function asinFrom(shared, parsed, link) {
+    return parsed.asin
+      ? { id: shared.id(parsed.marketplace, parsed.asin), asin: parsed.asin, link: link,
+          moved: parsed.moved && shared.movedNote ? shared.movedNote(parsed.moved, parsed.marketplace) : '' }
+      : { error: parsed.error || '' };
   }
 
   // amazon.com/Adidas-Samba-OG-Sneaker/dp/B0... carries a readable name in
@@ -178,6 +196,9 @@
 
     function resolve(value) {
       var v = String(value || '').trim();
+      // One lookup at a time: Enter while a pasted link is still read
+      // would ask a second time.
+      if (busy) return;
       setMsg(null);
       if (!v) return;
 
@@ -193,11 +214,19 @@
           setMsg({ error: true, text: 'Amazon is not set up. Add your partner tag in the Amazon settings first.', link: settingsLink() });
           return;
         }
-        var r = readAsin(v);
-        if (!r.id) { setMsg({ error: true, text: r.error }); return; }
-        update({ kind: 'amazon', id: r.id, feed_id: 0, brand: '', name: amazon.nameFromLink === false ? '' : nameFromAmazonLink(v), img: '' });
-        setText('');
-        if (r.moved) setMsg({ text: r.moved });
+        var setAmazon = function (r) {
+          if (!r.id) { setMsg({ error: true, text: r.error }); return; }
+          update({ kind: 'amazon', id: r.id, feed_id: 0, brand: '', name: amazon.nameFromLink === false ? '' : nameFromAmazonLink(r.link), img: '' });
+          setText('');
+          if (r.moved) setMsg({ text: r.moved });
+        };
+        var reading = readShortAsin(v);
+        if (reading) {
+          setBusy(true);
+          reading.then(function (r) { setBusy(false); setAmazon(r); });
+          return;
+        }
+        setAmazon(readAsin(v));
         return;
       }
 
@@ -284,14 +313,19 @@
     }
 
     function onType(v) {
+      var pasted = v.trim().length - text.trim().length > 1;
       setText(v);
       clearTimeout(timer.current);
       var t = v.trim();
       setMsg(null);
       // A pasted link or ASIN resolves at once. Words wait for Enter or
       // the Search button: a window that opened by itself mid-word would
-      // take the field away from the author while they type.
-      if (t && (looksAmazon(t) || looksUrl(t))) {
+      // take the field away from the author while they type. So does a
+      // short link typed by hand: its first letters would be asked at the
+      // short-link service and could be someone else's link.
+      var short = window.myfeedsAmazonAsin && typeof window.myfeedsAmazonAsin.isShort === 'function'
+        && window.myfeedsAmazonAsin.isShort(t);
+      if (t && (looksAmazon(t) || looksUrl(t)) && (pasted || !short)) {
         timer.current = setTimeout(function () { resolve(v); }, 150);
       }
     }

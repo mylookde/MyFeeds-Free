@@ -462,7 +462,8 @@
   // Amazon with the site's partner tag. Amazon products live in their own
   // attribute, never in selectedProducts: a post may keep an Amazon
   // product's ASIN and nothing else of Amazon's, so there is no snapshot
-  // for the bundle's tiles to render. The panel asks the site nothing.
+  // for the bundle's tiles to render. The panel asks the site only to read
+  // a short link (resolveAsinInput()).
   // ---------------------------------------------------------------------------
   function getAmazonConfig() {
     return (window.myfeedsData && window.myfeedsData.amazon) || { allowed: false };
@@ -477,7 +478,8 @@
   // "B0D1XD1ZV3", "https://www.amazon.de/dp/B0D1XD1ZV3?th=1",
   // "amazon.co.uk/gp/product/0141036141" -> { asin, marketplace }, or
   // { error }. The marketplace comes from the link when there is one, so a
-  // product copied from amazon.co.uk is not looked up on amazon.de.
+  // product copied from amazon.co.uk is not looked up on amazon.de. A
+  // short link names no product; resolveAsinInput() asks the site first.
   function parseAsinInput(raw, fallbackMarketplace, marketplaces) {
     var text = String(raw || '').trim();
     if (!text) {
@@ -495,8 +497,8 @@
     }
 
     var host = u.hostname.toLowerCase();
-    if (/^(amzn\.to|amzn\.eu|a\.co)$/.test(host)) {
-      return { error: 'Short links do not show the product. Open the link and copy the address from the browser bar instead.' };
+    if (SHORT_HOSTS.test(host)) {
+      return { error: 'This short link is not complete. Copy it again, or open it and copy the address from the browser bar.' };
     }
     if (!/(^|\.)amazon\.[a-z.]+$/.test(host)) {
       return { error: 'That is not an Amazon link.' };
@@ -537,6 +539,52 @@
     return /[a-zÀ-ɏ]{3}/i.test(words) ? words : '';
   }
 
+  // Amazon's short links: SiteStripe hands them out by default, so most
+  // associates have nothing else. Only the short-link service knows the
+  // product, so the site asks it through its own route
+  // (MyFeeds_Amazon_REST::short_link()) - once, when the author adds it.
+  var SHORT_HOSTS = /^(www\.)?(amzn\.to|amzn\.eu|amzn\.asia|a\.co|link\.amazon)$/;
+  var SHORT_FAILED = 'The short link could not be read. Open it and copy the address from the browser bar instead.';
+
+  // The short link in what the author typed, or ''.
+  function shortLinkOf(raw) {
+    var text = String(raw || '').trim();
+    if (!text || /\s/.test(text)) {
+      return '';
+    }
+    var u;
+    try {
+      u = new URL(/^[a-z]+:\/\//i.test(text) ? text : 'https://' + text);
+    } catch (e) {
+      return '';
+    }
+    return /^https?:$/.test(u.protocol) && SHORT_HOSTS.test(u.hostname.toLowerCase()) && u.pathname.length > 1 ? u.href : '';
+  }
+
+  // parseAsinInput() for anything the author adds, as a Promise: a short
+  // link is read by the site first, and what it leads to is read like a
+  // pasted link (its url comes along, for the name in its words).
+  function resolveAsinInput(raw, fallbackMarketplace, marketplaces) {
+    var short = shortLinkOf(raw);
+    if (!short) {
+      return Promise.resolve(parseAsinInput(raw, fallbackMarketplace, marketplaces));
+    }
+    var fetcher = window.wp && window.wp.apiFetch;
+    if (typeof fetcher !== 'function') {
+      return Promise.resolve({ error: SHORT_FAILED });
+    }
+    return fetcher({ path: '/myfeeds/v1/amazon/short-link', method: 'POST', data: { url: short } }).then(function (answer) {
+      var url = answer && typeof answer.url === 'string' ? answer.url : '';
+      var parsed = url && !shortLinkOf(url) ? parseAsinInput(url, fallbackMarketplace, marketplaces) : { error: SHORT_FAILED };
+      if (parsed.asin) {
+        parsed.url = url;
+      }
+      return parsed;
+    }, function (err) {
+      return { error: (err && err.message) || SHORT_FAILED };
+    });
+  }
+
   function movedNote(from, to) {
     return 'That link is from ' + from.replace(/^www\./, '') + '. Your partner tag is for ' + to.replace(/^www\./, '')
       + ', so the product links there - clicks only count on your own Amazon site. Check that it is sold there.';
@@ -552,6 +600,7 @@
     needTag: 'Save your Amazon partner tag first. With it you add Amazon products by link or ASIN, and each card links to Amazon with your tag.',
     byHand: 'Added. Check brand and name below. The card links with your partner tag.',
     note: 'Add Amazon products by link or ASIN and name them yourself: the card shows your words and links to Amazon with your partner tag.',
+    reading: 'Reading the short link...',
     manualTitle: 'In this block'
   };
 
@@ -580,6 +629,8 @@
   // panel's parts for a panel that takes its place (myfeeds.picker.amazonPanel).
   window.myfeedsAmazonAsin = {
     parse: parseAsinInput,
+    resolve: resolveAsinInput,
+    isShort: function (raw) { return shortLinkOf(raw) !== ''; },
     id: amazonId,
     movedNote: movedNote,
     manualPick: amazonManualPick,
@@ -604,12 +655,33 @@
     var asinNote = asinNoteState[0];
     var setAsinNote = asinNoteState[1];
 
+    // A short link is being read by the site.
+    var asinBusyState = useState(false);
+    var asinBusy = asinBusyState[0];
+    var setAsinBusy = asinBusyState[1];
+
     var picks = Array.isArray(attributes.amazonProducts) ? attributes.amazonProducts : [];
     var pickIds = picks.map(function (p) { return p && p.id ? String(p.id) : ''; }).filter(Boolean);
 
-    // The ASIN goes in as it is; the author names it.
     function addByAsin() {
-      var parsed = parseAsinInput(asinInput, config.marketplace, config.marketplaces);
+      if (asinBusy) {
+        return;
+      }
+      if (!shortLinkOf(asinInput)) {
+        addParsed(parseAsinInput(asinInput, config.marketplace, config.marketplaces));
+        return;
+      }
+      setAsinError('');
+      setAsinNote('');
+      setAsinBusy(true);
+      resolveAsinInput(asinInput, config.marketplace, config.marketplaces).then(function (parsed) {
+        setAsinBusy(false);
+        addParsed(parsed);
+      });
+    }
+
+    // The ASIN goes in as it is; the author names it.
+    function addParsed(parsed) {
       if (!parsed.asin) {
         setAsinError(parsed.error || '');
         return;
@@ -678,8 +750,10 @@
         variant: 'secondary',
         isSecondary: true,
         onClick: addByAsin,
-        disabled: !typed
+        isBusy: asinBusy,
+        disabled: !typed || asinBusy
       }, 'Add'),
+      asinBusy ? createElement('div', { className: 'myfeeds-amz__note' }, texts.reading) : null,
       asinError ? createElement('div', { className: 'myfeeds-amz__error' }, asinError) : null,
       asinNote ? createElement('div', { className: 'myfeeds-amz__note' }, asinNote) : null
     );
