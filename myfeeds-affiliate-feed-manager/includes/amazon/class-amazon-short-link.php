@@ -8,8 +8,8 @@
  * the short-link service knows where it leads. So when the author adds
  * one in the block editor, the site asks that service, with redirects
  * off, and reads where it points. The Amazon page itself is never opened,
- * and only the short-link hosts below are ever asked, at most MAX_HOPS
- * times per link. The answer is the plain product link
+ * and only the hosts below are ever asked, at most MAX_HOPS times per
+ * link. The answer is the plain product link
  * (https://<Amazon site>/<words>/dp/<ASIN>), which the editor reads like a
  * pasted one: the post keeps the ASIN, never the short link.
  *
@@ -33,9 +33,19 @@ class MyFeeds_Amazon_Short_Link {
     /** @var callable|null fn(string $url): array{status:int,location:string,body:string}|WP_Error */
     private static $transport = null;
 
-    /** The hosts of Amazon's short links. */
+    /** The hosts of Amazon's short links: what the editor takes. */
     private static function hosts() {
         return array('amzn.to', 'amzn.eu', 'amzn.asia', 'a.co', 'link.amazon');
+    }
+
+    /**
+     * The hosts a short link may pass through on its way to Amazon. Measured
+     * 04.12.2026 on a real link.amazon link from a WordPress server:
+     * link.amazon answers 302 to amzlinks.in (Button, Inc., an app-linking
+     * service), which answers 302 to the Amazon product page.
+     */
+    private static function hop_hosts() {
+        return array_merge(self::hosts(), array('amzlinks.in'));
     }
 
     /** Lets the suite answer as the short-link service. */
@@ -44,6 +54,10 @@ class MyFeeds_Amazon_Short_Link {
     }
 
     public static function is_short_link($url) {
+        return self::on_hosts($url, self::hosts());
+    }
+
+    private static function on_hosts($url, $hosts) {
         $parts = wp_parse_url(self::with_scheme($url));
         if (!is_array($parts) || empty($parts['host']) || empty($parts['path']) || $parts['path'] === '/') {
             return false;
@@ -52,7 +66,7 @@ class MyFeeds_Amazon_Short_Link {
             return false;
         }
         $host = preg_replace('/^www\./', '', strtolower($parts['host']));
-        return in_array($host, self::hosts(), true);
+        return in_array($host, $hosts, true);
     }
 
     /**
@@ -80,7 +94,7 @@ class MyFeeds_Amazon_Short_Link {
                 if ($link !== '') {
                     return $link;
                 }
-                if (self::is_short_link($next)) {
+                if (self::on_hosts($next, self::hop_hosts())) {
                     $url = $next;
                     continue;
                 }

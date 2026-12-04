@@ -222,11 +222,11 @@ The terms and privacy policy of the site you take the photo from apply, and so d
 
 = An Amazon short link you add =
 
-* **What is sent:** an HTTP GET request to the short link (redirects off, WordPress's standard `User-Agent`), to learn which product it leads to; the product page is not requested. No visitor data is sent.
-* **When it is sent:** only when you add one in the block editor, one request per step, at most five. Posts keep only the ASIN.
-* **Where it is sent:** `amzn.to`, `amzn.eu`, `amzn.asia`, `a.co` or `link.amazon`.
+* **What is sent:** an HTTP GET request to the short link (redirects off), to learn its product; the product page is not requested. No visitor data is sent.
+* **When it is sent:** only when you add one in the block editor, one request per step, at most five.
+* **Where it is sent:** `amzn.to`, `amzn.eu`, `amzn.asia`, `a.co` or `link.amazon`, which goes through `amzlinks.in` (Button, Inc.).
 
-Amazon's terms and privacy notice (below) apply.
+Amazon's terms and privacy notice (below) apply, for `amzlinks.in` Button's privacy policy (https://www.usebutton.com/privacy-policy).
 
 = Links on a product card =
 
@@ -264,7 +264,7 @@ To rebuild the editor bundle from source (terser, configured in `package.json`),
 == Changelog ==
 
 = 1.1.6 =
-* New: Amazon short links such as amzn.to/... or link.amazon/..., which Amazon's SiteStripe makes by default, work in the product block and in a Look. When you add one, your site asks the short-link service once which product it leads to and adds that product as it does a full Amazon link; your post keeps only the ASIN. Before, a short link was refused, and you had to open it and copy the full address.
+* New: Amazon short links such as amzn.to/... or link.amazon/..., which Amazon's SiteStripe makes by default, work in the product block and in a Look. When you add one, your site asks the short-link service which product it leads to (for link.amazon, also amzlinks.in, the app-link service it uses) and adds that product as it does a full Amazon link; your post keeps only the ASIN. Before, a short link was refused, and you had to open it and copy the full address.
 
 = 1.1.5 =
 * New: on WordPress 6.9 and later, an AI assistant you connect to your site (through the WordPress MCP Adapter, for example) can search your products and read a product preview through the WordPress Abilities API, so it can find a real product while it helps you write. It needs the same permission as the block editor and cannot change anything.
