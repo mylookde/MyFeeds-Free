@@ -8,7 +8,7 @@ Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Turn your affiliate links into eye-catching product cards readers click, with picture and price from your affiliate networks, Rakuten or Amazon.
+Turn your affiliate links into eye-catching product cards readers actually click, with picture and price from affiliate networks, Rakuten or Amazon.
 
 == Description ==
 
