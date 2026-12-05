@@ -8,11 +8,13 @@ Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Spend less time managing affiliate products. Import them from your affiliate networks, Rakuten or Amazon and show them right in your posts.
+Turn your affiliate links into eye-catching product cards readers click, with picture and price from your affiliate networks, Rakuten or Amazon.
 
 == Description ==
 
-**Make your blog shoppable. Spend more time creating, less time managing products.**
+**Turn your blog's affiliate links into eye-catching product cards readers actually click.**
+
+A row of plain affiliate links is easy to scroll past. MyFeeds puts the products you recommend into your WordPress posts with picture and current price, picked from your affiliate shops while you write, so readers see what you recommend and buy it through your link.
 
 Running an affiliate blog takes more than writing good content.
 
