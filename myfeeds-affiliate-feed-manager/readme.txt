@@ -22,8 +22,6 @@ You search for products across different networks, add affiliate links to your p
 
 MyFeeds helps you bring that work together in WordPress.
 
-Bring in products from your affiliate networks, Rakuten Advertising or Amazon, and find them right in the block editor while you write. Show them as product grids, carousels, recommendation cards, comparison tables or photos with clickable products. Your affiliate link is built into every card automatically.
-
 Your time should go into content that helps your readers, not into fixing product links. Spend less time maintaining products, and give your readers a better way to discover what you recommend.
 
 = How it works =
