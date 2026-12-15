@@ -3,7 +3,7 @@
  * Plugin Name: MyFeeds — Affiliate Product Feed Importer & Shoppable Product Cards
  * Plugin URI: https://myfeeds.site
  * Description: Make your blog shoppable. Import an affiliate product feed and place searchable product tiles in any post. Prices and links stay current.
- * Version: 1.1.5
+ * Version: 1.1.6
  * Author: MyFeeds
  * Author URI: https://myfeeds.site
  * License: GPLv2 or later
@@ -11,7 +11,7 @@
  * Text Domain: myfeeds-affiliate-feed-manager
  * Domain Path: /languages
  * Requires at least: 5.8
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  */
 
@@ -39,7 +39,7 @@ if (!defined('ABSPATH')) {
 // =============================================================================
 
 // Define plugin constants
-define('MYFEEDS_VERSION', '1.1.5');
+define('MYFEEDS_VERSION', '1.1.6');
 define('MYFEEDS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('MYFEEDS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('MYFEEDS_PLUGIN_FILE', __FILE__);
