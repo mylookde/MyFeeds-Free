@@ -97,17 +97,29 @@ Sign up with an affiliate network (such as AWIN), open its product feed section 
 
 Anyone in affiliate marketing who promotes other companies' products and earns a commission on the sale, from solo bloggers and niche sites to large publishers, magazines and deal sites. They use MyFeeds to show those products as cards inside their posts, with an image, the price and their affiliate link. If your network gives you a product feed or a datafeed, MyFeeds can import it, and Amazon products work by link, without Amazon's API.
 
+= Do I need WooCommerce? =
+
+No. MyFeeds keeps your products in its own table and shows them as cards in your posts and pages. WooCommerce is not needed.
+
 = Where do my products come from? =
 
 You choose one: a product feed (by link or file), Rakuten Advertising (with as many of its advertisers as you like), or Amazon's API. Amazon products by link or ASIN work beside any of them. To use a different source, choose "Change source" on the Feeds screen: the products of the old source then leave your published posts, as when a feed is deleted, and the Content health card lists those posts.
 
-= How do I upload a merchant product feed to WordPress? =
+= How do I import an affiliate product feed (datafeed) into WordPress? =
 
 Install MyFeeds, open **MyFeeds → Feeds**, choose **+ Add a feed** and paste the feed link your affiliate network gave you, or upload its file. MyFeeds works out which column is the title, the price, the image and the affiliate link, and imports the products into your own database. CSV, TSV, XML and JSON all work, compressed or not. A feed link is read again every night.
 
 = How do I add affiliate products to a blog post? =
 
 Open any post in the block editor and add the **MyFeeds – Product Picker** block. Search your products, narrow them by brand, color, category or shop, tick the ones you want, and choose how they show: product grid, carousel, recommendation card or comparison table. Every card carries your affiliate link. No copying links, no HTML. For a photo with clickable products, add the **MyFeeds Look** block.
+
+= Can my readers shop the look straight from my own photo? =
+
+Yes. Add the **MyFeeds Look** block, put numbered points on your photo (an outfit, a room, a desk setup) and link each point to a product. A list under the photo shows the same products.
+
+= Amazon shut down PA-API 5. Does MyFeeds work with the new Creators API? =
+
+Yes. MyFeeds uses Amazon's Creators API, the successor of the Product Advertising API. If your Associates account meets Amazon's requirements for it, search Amazon in the editor and show Amazon's title, picture and price. Without the API, you can still add any Amazon product by its link or ASIN.
 
 = How do I keep affiliate prices up to date on my site? =
 
