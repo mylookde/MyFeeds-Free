@@ -3,7 +3,7 @@ Contributors: myfeeds
 Tags: affiliate, affiliate marketing, amazon affiliate, product feed, product import
 Requires at least: 5.8
 Tested up to: 7.2
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -275,6 +275,10 @@ To rebuild the editor bundle from source (terser, configured in `package.json`),
 
 == Changelog ==
 
+= 1.1.7 =
+* New: "Made with MyFeeds", a small line under the first product block of a post that links to myfeeds.site. It is off until you switch it on under Settings, MyFeeds Affiliation (the "Affiliation" link in the plugin's row on the Plugins screen leads there too). If you join the MyFeeds partner program, paste your partner link there: the line then links with it, marked as sponsored, and you earn 30% of every payment from people who sign up through it.
+* New: after MyFeeds has shown your products for 30 days, its screens show one notice about the partner program. "Maybe later" hides it for 30 days, "No thanks" or the X for good. It never appears next to another MyFeeds notice, and not once you have a partner link.
+
 = 1.1.6 =
 * New: Amazon short links such as amzn.to/... or link.amazon/..., which Amazon's SiteStripe makes by default, work in the product block and in a Look. When you add one, your site asks the short-link service which product it leads to (for link.amazon, also amzlinks.in, the app-link service it uses) and adds that product as it does a full Amazon link; your post keeps only the ASIN. Before, a short link was refused, and you had to open it and copy the full address.
 * Changed: robots.txt asks search engines not to crawl the plugin's REST addresses (/wp-json/myfeeds/). They answer scripts, not readers, and showed up in Search Console as errors. A site that discourages search engines keeps the robots.txt WordPress writes for it.
@@ -439,6 +443,9 @@ To rebuild the editor bundle from source (terser, configured in `package.json`),
 Older entries (1.0.28 and earlier) are in changelog.txt, which ships with the plugin.
 
 == Upgrade Notice ==
+
+= 1.1.7 =
+Adds an optional "Made with MyFeeds" line with your partner link, off until you switch it on. Coming from 1.0.x: one product source, now also Rakuten or Amazon's API; a site that ran MyFeeds Pro keeps its biggest source, the others are set aside, not deleted.
 
 = 1.1.6 =
 Amazon short links such as amzn.to or link.amazon work in the product block and in a Look. Coming from 1.0.x: one product source, now also Rakuten or Amazon's API; a site that ran MyFeeds Pro keeps its biggest source, the others are set aside, not deleted.
