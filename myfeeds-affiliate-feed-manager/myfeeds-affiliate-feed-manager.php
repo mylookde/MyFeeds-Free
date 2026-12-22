@@ -512,6 +512,7 @@ function myfeeds_load_includes() {
         'class-abilities.php' => 'Abilities (product search and preview for an AI assistant, through the WordPress Abilities API from 6.9)',
         'class-dead-products.php' => 'Dead-Product Detector (read-only report)',
         'class-robots.php' => 'robots.txt (the plugin\'s REST addresses are data for scripts, not pages)',
+        'class-credit.php' => 'Credit line ("Made with MyFeeds" under the first product block of a post, when the owner switches it on)',
     );
 
     // Load standalone helper functions FIRST (no class dependencies)
@@ -705,6 +706,12 @@ class MyFeeds_Affiliate_Product_Picker {
             // which a card's page script names (Amazon's live prices).
             if (class_exists('MyFeeds_Robots')) {
                 MyFeeds_Robots::init();
+            }
+
+            // "Made with MyFeeds": nothing on the public site until the
+            // owner switches it on (WordPress.org guideline 10).
+            if (class_exists('MyFeeds_Credit')) {
+                MyFeeds_Credit::init();
             }
 
             // Amazon by link or ASIN: the window on the Feeds screen, the

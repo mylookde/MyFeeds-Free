@@ -960,6 +960,8 @@ class MyFeeds_Feed_Manager {
                 <!-- Auto-Sync Schedule Info -->
                 <?php $this->render_auto_sync_info_compact(); ?>
             </div>
+
+            <?php if (class_exists('MyFeeds_Credit')) { MyFeeds_Credit::render_card(array('url' => MyFeeds_Credit::PARTNER_PAGE, 'new_tab' => true, 'status' => '')); } ?>
         </div>
         <?php
     }
