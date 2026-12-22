@@ -194,22 +194,22 @@ class MyFeeds_Credit {
         echo '<input type="hidden" name="action" value="' . esc_attr(self::SAVE_ACTION) . '">';
         wp_nonce_field(self::SAVE_ACTION);
 
-        echo '<p><label><input type="checkbox" name="myfeeds_credit_on" value="1"' . ($settings['on'] ? ' checked' : '') . '> ';
+        echo '<p class="myfeeds-credit-switch"><label><input type="checkbox" name="myfeeds_credit_on" value="1"' . ($settings['on'] ? ' checked' : '') . '> ';
         echo esc_html__('Show “Made with MyFeeds” under your product cards', 'myfeeds-affiliate-feed-manager') . '</label></p>';
         echo '<p class="description">' . esc_html__('A small line under the first product block of a post. Readers who click it find MyFeeds, the plugin you use.', 'myfeeds-affiliate-feed-manager') . '</p>';
 
         if ($door['url'] !== '') {
             /* translators: %s: the partner's share of each payment, "30%" */
-            echo '<h4 style="margin:18px 0 6px">' . esc_html(sprintf(__('Earn %s of every payment when readers sign up through your line.', 'myfeeds-affiliate-feed-manager'), '30%')) . '</h4>';
+            echo '<h4 class="myfeeds-credit-invite" style="margin:18px 0 6px">' . esc_html(sprintf(__('Earn %s of every payment when readers sign up through your line.', 'myfeeds-affiliate-feed-manager'), '30%')) . '</h4>';
             echo '<p><a class="button" href="' . esc_url($door['url']) . '"' . (!empty($door['new_tab']) ? ' target="_blank" rel="noopener"' : '') . '>'
                 . esc_html__('Become a partner', 'myfeeds-affiliate-feed-manager') . '</a></p>';
         }
 
-        echo '<p><label for="myfeeds-credit-partner"><strong>' . esc_html__('Your partner link', 'myfeeds-affiliate-feed-manager') . '</strong></label><br>';
+        echo '<p class="myfeeds-credit-field"><label for="myfeeds-credit-partner"><strong>' . esc_html__('Your partner link', 'myfeeds-affiliate-feed-manager') . '</strong></label><br>';
         echo '<input type="url" class="regular-text" id="myfeeds-credit-partner" name="myfeeds_credit_partner" value="' . esc_attr($partner) . '" placeholder="https://r.freemius.com/…"></p>';
         echo '<p class="description">' . esc_html__('You\'ll find it in your partner dashboard once you\'re approved. Like any affiliate link, mention it in your disclosure.', 'myfeeds-affiliate-feed-manager') . '</p>';
 
-        echo '<p><button type="submit" class="button button-primary">' . esc_html__('Save', 'myfeeds-affiliate-feed-manager') . '</button></p>';
+        echo '<p class="myfeeds-credit-actions"><button type="submit" class="button button-primary">' . esc_html__('Save', 'myfeeds-affiliate-feed-manager') . '</button></p>';
         echo '</form></div>';
     }
 
