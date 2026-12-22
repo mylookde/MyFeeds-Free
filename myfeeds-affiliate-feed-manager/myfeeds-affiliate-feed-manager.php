@@ -513,6 +513,7 @@ function myfeeds_load_includes() {
         'class-dead-products.php' => 'Dead-Product Detector (read-only report)',
         'class-robots.php' => 'robots.txt (the plugin\'s REST addresses are data for scripts, not pages)',
         'class-credit.php' => 'Credit line ("Made with MyFeeds" under the first product block of a post, when the owner switches it on; settings under Settings, MyFeeds Affiliation)',
+        'class-partner-ask.php' => 'Partner ask (one dismissible notice on the MyFeeds screens, after 30 days of products, inviting the owner to the partner programme)',
     );
 
     // Load standalone helper functions FIRST (no class dependencies)
@@ -712,6 +713,9 @@ class MyFeeds_Affiliate_Product_Picker {
             // owner switches it on (WordPress.org guideline 10).
             if (class_exists('MyFeeds_Credit')) {
                 MyFeeds_Credit::init();
+            }
+            if (class_exists('MyFeeds_Partner_Ask')) {
+                MyFeeds_Partner_Ask::init();
             }
 
             // Amazon by link or ASIN: the window on the Feeds screen, the

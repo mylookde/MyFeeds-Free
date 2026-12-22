@@ -103,6 +103,8 @@ class MyFeeds_Review_Ask {
         if (!$this->should_show()) {
             return;
         }
+        // The partner ask waits while this is on the screen.
+        do_action('myfeeds_ask_shown', 'review');
         $data  = get_option(self::OPTION, array());
         $found = is_array($data) && !empty($data['found']);
         $nonce = wp_create_nonce('myfeeds_review_ask');
@@ -203,6 +205,9 @@ class MyFeeds_Review_Ask {
             $data['state'] = 'done';
         }
         update_option(self::OPTION, $data, false);
+        if ($what !== 'found') {
+            do_action('myfeeds_ask_answered', 'review');
+        }
         wp_send_json_success();
     }
 }
