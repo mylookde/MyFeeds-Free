@@ -27,13 +27,61 @@ class MyFeeds_Credit {
     const PARTNER_PAGE = 'https://myfeeds.site/affiliates/';
     const PARTNER_HOST = 'r.freemius.com';
     const BLOCKS       = array('myfeeds/product-picker', 'myfeeds/look');
+    const PAGE         = 'myfeeds-affiliation';
 
     /** @var array<string,bool> where the line has been printed in this request */
     private static $shown = array();
 
-    public static function init() {
+    /** @var bool whether init() gave the settings their own page */
+    private static $own_page = false;
+
+    /**
+     * @param bool $own_page whether the settings get a page of their own,
+     *                       under Settings and linked from the plugin's row
+     *                       on the Plugins screen (no entry in the MyFeeds
+     *                       menu); false when the caller shows them on a
+     *                       page it already has
+     */
+    public static function init($own_page = true) {
         add_filter('render_block', array(__CLASS__, 'after_block'), 10, 2);
         add_action('admin_post_' . self::SAVE_ACTION, array(__CLASS__, 'handle_save'));
+        self::$own_page = (bool) $own_page;
+        if ($own_page) {
+            add_action('admin_menu', array(__CLASS__, 'add_page'));
+            if (defined('MYFEEDS_PLUGIN_FILE')) {
+                // Before the upgrade link (10), which puts itself first.
+                add_filter('plugin_action_links_' . plugin_basename(MYFEEDS_PLUGIN_FILE), array(__CLASS__, 'action_link'), 5);
+            }
+        }
+    }
+
+    public static function page_url() {
+        return admin_url('options-general.php?page=' . self::PAGE);
+    }
+
+    public static function add_page() {
+        add_options_page(
+            esc_html__('MyFeeds Affiliation', 'myfeeds-affiliate-feed-manager'),
+            esc_html__('MyFeeds Affiliation', 'myfeeds-affiliate-feed-manager'),
+            'manage_options',
+            self::PAGE,
+            array(__CLASS__, 'render_page')
+        );
+    }
+
+    /** "Affiliation" in the plugin's row on the Plugins screen. */
+    public static function action_link($links) {
+        if (!is_array($links)) {
+            $links = array();
+        }
+        array_unshift($links, '<a href="' . esc_url(self::page_url()) . '">' . esc_html__('Affiliation', 'myfeeds-affiliate-feed-manager') . '</a>');
+        return $links;
+    }
+
+    public static function render_page() {
+        echo '<div class="wrap"><h1>' . esc_html__('MyFeeds Affiliation', 'myfeeds-affiliate-feed-manager') . '</h1>';
+        self::render_card(array('url' => self::PARTNER_PAGE, 'new_tab' => true));
+        echo '</div>';
     }
 
     /** @return array{on:bool,partner_url:string} */
@@ -120,19 +168,20 @@ class MyFeeds_Credit {
     /**
      * The settings on the feeds screen.
      *
-     * @param array $door where an owner becomes a partner: url, new_tab,
-     *                    and status ('', 'pending' or 'active') when it is known
+     * @param array $door where an owner becomes a partner: url and new_tab;
+     *                    an empty url leaves the invitation out (the page
+     *                    around the card already carries it)
      */
     public static function render_card($door) {
         if (!current_user_can('manage_options')) {
             return;
         }
-        $door     = wp_parse_args(is_array($door) ? $door : array(), array('url' => self::PARTNER_PAGE, 'new_tab' => true, 'status' => ''));
+        $door     = wp_parse_args(is_array($door) ? $door : array(), array('url' => self::PARTNER_PAGE, 'new_tab' => true));
         $settings = self::settings();
         $notice   = isset($_GET['myfeeds_credit']) ? sanitize_key(wp_unslash($_GET['myfeeds_credit'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the notice to show after a save, changes nothing
         $partner  = $settings['partner_url'];
 
-        echo '<div class="card myfeeds-credit-card" id="myfeeds-credit" style="max-width:720px;margin-top:24px">';
+        echo '<div class="card myfeeds-credit-card" id="myfeeds-credit" style="max-width:720px;margin-top:20px">';
         echo '<h3>' . esc_html__('Made with MyFeeds', 'myfeeds-affiliate-feed-manager') . '</h3>';
 
         if ($notice === 'saved') {
@@ -149,16 +198,9 @@ class MyFeeds_Credit {
         echo esc_html__('Show “Made with MyFeeds” under your product cards', 'myfeeds-affiliate-feed-manager') . '</label></p>';
         echo '<p class="description">' . esc_html__('A small line under the first product block of a post. Readers who click it find MyFeeds, the plugin you use.', 'myfeeds-affiliate-feed-manager') . '</p>';
 
-        /* translators: %s: the partner's share of each payment, "30%" */
-        echo '<h4 style="margin:18px 0 6px">' . esc_html(sprintf(__('Earn %s of every payment when readers sign up through your line.', 'myfeeds-affiliate-feed-manager'), '30%')) . '</h4>';
-        if ($door['status'] === 'pending') {
-            echo '<p>' . esc_html__('Your application is with us. You\'ll get an email once it\'s approved.', 'myfeeds-affiliate-feed-manager') . '</p>';
-        } elseif ($door['status'] === 'active') {
-            echo '<p>' . esc_html($partner !== ''
-                ? __('You\'re a partner. Your line now uses your partner link.', 'myfeeds-affiliate-feed-manager')
-                : __('You\'re a partner. Paste your partner link below and your line uses it.', 'myfeeds-affiliate-feed-manager')) . '</p>';
-        }
-        if ($door['status'] !== 'active' && $door['status'] !== 'pending') {
+        if ($door['url'] !== '') {
+            /* translators: %s: the partner's share of each payment, "30%" */
+            echo '<h4 style="margin:18px 0 6px">' . esc_html(sprintf(__('Earn %s of every payment when readers sign up through your line.', 'myfeeds-affiliate-feed-manager'), '30%')) . '</h4>';
             echo '<p><a class="button" href="' . esc_url($door['url']) . '"' . (!empty($door['new_tab']) ? ' target="_blank" rel="noopener"' : '') . '>'
                 . esc_html__('Become a partner', 'myfeeds-affiliate-feed-manager') . '</a></p>';
         }
@@ -189,7 +231,7 @@ class MyFeeds_Credit {
 
         $back = wp_get_referer();
         if (!$back) {
-            $back = admin_url('admin.php?page=myfeeds-feeds');
+            $back = self::$own_page ? self::page_url() : admin_url();
         }
         wp_safe_redirect(add_query_arg('myfeeds_credit', $bad ? 'bad_link' : 'saved', remove_query_arg('myfeeds_credit', $back)) . '#myfeeds-credit');
         exit;

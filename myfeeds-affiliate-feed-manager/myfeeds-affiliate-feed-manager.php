@@ -512,7 +512,7 @@ function myfeeds_load_includes() {
         'class-abilities.php' => 'Abilities (product search and preview for an AI assistant, through the WordPress Abilities API from 6.9)',
         'class-dead-products.php' => 'Dead-Product Detector (read-only report)',
         'class-robots.php' => 'robots.txt (the plugin\'s REST addresses are data for scripts, not pages)',
-        'class-credit.php' => 'Credit line ("Made with MyFeeds" under the first product block of a post, when the owner switches it on)',
+        'class-credit.php' => 'Credit line ("Made with MyFeeds" under the first product block of a post, when the owner switches it on; settings under Settings, MyFeeds Affiliation)',
     );
 
     // Load standalone helper functions FIRST (no class dependencies)
